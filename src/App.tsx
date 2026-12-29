@@ -1,7 +1,9 @@
-import { motion, useScroll, useTransform } from "framer-motion";
+import { motion, useScroll, useSpring, useTransform } from "framer-motion";
 import { ArrowDown, ArrowUpRight, Snowflake } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { FrostShader } from "./FrostShader";
+import { useMusignScroll } from "./useMusignScroll";
+import { WatchExplosion3D } from "./WatchExplosion3D";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
@@ -71,6 +73,9 @@ function formatClock(d: Date) {
 }
 
 export default function App() {
+  useMusignScroll();
+  const { scrollYProgress: pageProgress } = useScroll();
+  const progressScale = useSpring(pageProgress, { stiffness: 120, damping: 26, restDelta: 0.001 });
   const heroRef = useRef<HTMLElement>(null);
   const utcRef = useRef<HTMLSpanElement>(null);
   const tenthsRef = useRef<HTMLSpanElement>(null);
@@ -107,6 +112,11 @@ export default function App() {
 
   return (
     <div className="relative min-h-screen bg-[#050506] text-[#F2F4F7]">
+      {/* Musign-style top scroll progress hairline */}
+      <motion.div
+        style={{ scaleX: progressScale }}
+        className="fixed inset-x-0 top-0 z-[60] h-[2px] origin-left bg-[#9FC2E0]"
+      />
       <div className="monograph-grain pointer-events-none fixed inset-0 z-50 opacity-[0.028] mix-blend-overlay" />
 
       <header className="fixed inset-x-0 top-0 z-40 flex h-16 items-center justify-between border-b border-[#DCE6F2]/10 bg-[#050506]/72 px-6 backdrop-blur-md md:px-12">
@@ -117,6 +127,9 @@ export default function App() {
           </span>
         </a>
         <nav className="hidden items-center gap-8 font-mono text-[11px] tracking-[0.18em] text-[#F2F4F7]/62 uppercase md:flex">
+          <a href="#decompose" className="transition-colors hover:text-[#F2F4F7]">
+            3D Explode
+          </a>
           <a href="#caliber" className="transition-colors hover:text-[#F2F4F7]">
             Caliber
           </a>
@@ -227,6 +240,9 @@ export default function App() {
           </a>
         </div>
       </section>
+
+      {/* CHAPTER 01B — Full 3D Scroll-Exploded Watch Caliber Decomposition */}
+      <WatchExplosion3D />
 
       {/* CHAPTER 02 — Extreme Macro Mechanical Caliber Study */}
       <section
